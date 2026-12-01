@@ -19,7 +19,8 @@ A visual, first-time-reader guide to how large language models work: what they d
 | Training | Pretraining | `pretraining.html` | A data pipeline, a small BPE tokenizer and a tiny transformer that really trains in the page. |
 | Training | Instruct | `post-training-instruct.html` | Chat templates, demonstration data and the assistant-only loss mask. |
 | Training | RL | `post-training-rl.html` | GRPO on a three-answer policy: rollouts, group advantages, updates and snapshots. |
-| Reference | Glossary | `glossary.html` | 69 short definitions, each linked to the chapter that shows it, plus outside resources. |
+| In use | Agents | `agents.html` | RAG, tool calls, the agent harness and always-on agents, with DeepSeek Harness, Claude Cowork, Grok Bot and Muse compared. |
+| Reference | Glossary | `glossary.html` | 70 short definitions, each linked to the chapter that shows it, plus outside resources. |
 
 `index.html` is the home page. Every page shares one header (`site-header.css`) with the same groups.
 
@@ -33,6 +34,7 @@ Each page says on the page itself which values are real, recorded, computed by a
 - **Vision.** Sizes are Pixtral's published ones. The values in the diagram are illustrative and labelled so.
 - **MoE.** Every size on the diagram is Mixtral 8x7B's (32 blocks, 32 heads of 128, width 4,096, 8 gated experts of 4,096 → 14,336 → 4,096, top 2), and the weight counts are computed from those sizes. The dots, router scores and choice of experts are real arithmetic of a much smaller untrained stand-in with the same layout (`STAND_IN` in `src/moe-page-engine.mjs`), so the mechanism is exact and the routes carry no meaning. The next-token list is illustrative.
 - **Parameters.** `src/param-formulas.mjs` computes weight counts (`parameterFormulas`) and operation counts (`workFormulas`) from each model's published dimensions: GPT-2 small, Mistral 7B, Llama 3 8B, Mixtral 8x7B and Pixtral's vision encoder, or your own. Work is counted as two operations per weight used (one multiply, one add). Norm gains and biases are mostly left out, and the page says where. The long-context lab (`src/long-context.mjs`) counts token pairs and cached tokens for global and sliding-window layers; the 5 local : 1 global, window 1,024 setting is Gemma 3's and the all-local window of 4,096 is Mistral 7B's. The KV cache and grouped-query attention labs (`src/gqa.mjs`, `src/gqa-app.mjs`) are drawings with counts: which vectors are computed or reused per step, and the size of the stored Keys and Values for a given number of K/V heads. They are not memory or speed measurements.
+- **Agents.** No model runs. The bike shop, its handbook, the weather and the invoices are invented, and the model's replies are hand-written. The RAG lab's scores are real word-overlap counts (`retrieve` in `src/agents-engine.mjs`). The four products are described from the sources listed on the page as of November 2026; the map's positions are a reading of those sources, not a measurement.
 - **Training pages.** All examples are small and local: hand-written records, a character-level BPE, a width-4 transformer that genuinely trains, and a three-logit policy that is genuinely updated. None of it is evidence about real models, and the pages say so.
 
 ## Run, test, build
@@ -41,7 +43,7 @@ Node.js 20+ is needed only for local tooling.
 
 ```sh
 node server.mjs                              # http://127.0.0.1:4173 (PORT overrides)
-node --no-maglev --test tests/*.test.mjs     # 745 tests
+node --no-maglev --test tests/*.test.mjs     # 750 tests
 node build.mjs                               # rebuilds standalone.html
 ```
 
