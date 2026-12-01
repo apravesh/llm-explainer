@@ -37,7 +37,7 @@ Each page says on the page itself which values are real, recorded, computed by a
 - **Vision.** Sizes are Pixtral's published ones. The values in the diagram are illustrative and labelled so.
 - **MoE.** Every size on the diagram is Mixtral 8x7B's (32 blocks, 32 heads of 128, width 4,096, 8 gated experts of 4,096 → 14,336 → 4,096, top 2), and the weight counts are computed from those sizes. The dots, router scores and choice of experts are real arithmetic of a much smaller untrained stand-in with the same layout (`STAND_IN` in `src/moe-page-engine.mjs`), so the mechanism is exact and the routes carry no meaning. The next-token list is illustrative.
 - **Parameters.** `src/param-formulas.mjs` computes weight counts (`parameterFormulas`) and operation counts (`workFormulas`) from each model's published dimensions: GPT-2 small, Mistral 7B, Llama 3 8B, Mixtral 8x7B and Pixtral's vision encoder, or your own. Work is counted as two operations per weight used (one multiply, one add). Norm gains and biases are mostly left out, and the page says where. The long-context lab (`src/long-context.mjs`) counts token pairs and cached tokens for global and sliding-window layers; the 5 local : 1 global, window 1,024 setting is Gemma 3's and the all-local window of 4,096 is Mistral 7B's. The KV cache and grouped-query attention labs (`src/gqa.mjs`, `src/gqa-app.mjs`) are drawings with counts: which vectors are computed or reused per step, and the size of the stored Keys and Values for a given number of K/V heads. They are not memory or speed measurements.
-- **In use pages (RAG, Tools, Agents, Always-on).** No model runs. Each page opens with the problem, then the idea with a small lab, real products as examples, and what is still unsolved. The bike shop, weather and invoices are invented and the model's replies are hand-written. The RAG lab's scores are real word-overlap counts (`retrieve` in `src/agents-engine.mjs`). Products are described from the sources listed on each page as of November 2026; the map's positions are a reading of those sources, not a measurement. `agents.html` is now a redirect to `rag.html`.
+- **In use pages (RAG, Tools, Agents, Always-on).** No model runs. Each page opens with the problem, then the idea with a system diagram and a small lab, real products as examples, and what is still unsolved. The bike shop, weather and invoices are invented and the model's replies are hand-written. The RAG lab's scores are real word-overlap counts (`retrieve` in `src/agents-engine.mjs`). Products are described from the sources listed on each page as of November 2026; the map's positions are a reading of those sources, not a measurement. `agents.html` is now a redirect to `rag.html`.
 - **Training pages.** All examples are small and local: hand-written records, a character-level BPE, a width-4 transformer that genuinely trains, and a three-logit policy that is genuinely updated. None of it is evidence about real models, and the pages say so.
 
 ## Run, test, build
@@ -46,7 +46,7 @@ Node.js 20+ is needed only for local tooling.
 
 ```sh
 node server.mjs                              # http://127.0.0.1:4173 (PORT overrides)
-node --no-maglev --test tests/*.test.mjs     # 751 tests
+node --no-maglev --test tests/*.test.mjs     # 752 tests
 node build.mjs                               # rebuilds standalone.html
 ```
 

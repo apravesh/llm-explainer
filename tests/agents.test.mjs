@@ -60,6 +60,8 @@ test('each In use page opens with the problem, then the idea, real examples and 
   assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), `${file}: section order`);
   assert.match(html, /01 \/ THE PROBLEM/); assert.match(html, /02 \/ THE IDEA/); assert.match(html, /03 \/ IN PRACTICE/);
   assert.equal((html.match(/class="here"/g) || []).length, 1, `${file}: one current step in the ladder`);
+  assert.equal((html.match(/class="sd-svg"/g) || []).length, 1, `${file}: one system diagram`);
+  assert.ok(html.indexOf('id="idea"') < html.indexOf('class="sd-svg"') && html.indexOf('class="sd-svg"') < html.indexOf('id="examples"'), `${file}: the diagram opens the idea section`);
   for (const m of html.matchAll(/href="#([a-z0-9-]+)"/g)) assert.ok(html.includes(`id="${m[1]}"`), `${file}#${m[1]}`);
   for (const [, href] of html.matchAll(/href="([^"#:]+\.(?:html|css|svg))(?:#[a-z0-9-]+)?"/g)) await access(new URL('../' + href, import.meta.url));
   const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]); assert.equal(new Set(ids).size, ids.length, file);
@@ -74,4 +76,11 @@ test('the four pages are in every header and on the home page; the old page redi
  const old = await read('agents.html'); assert.match(old, /http-equiv="refresh" content="0; url=rag\.html"/);
  const g = await read('glossary.html'); for (const part of ['id="term-always-on-agent"', 'href="tools.html"', 'href="harness.html', 'href="always-on.html"', 'href="rag.html"']) assert.ok(g.includes(part), part);
  for (const f of ['glossary.html', 'what-is-an-llm.html', 'index.html']) assert.ok(!(await read(f)).includes('agents.html'), f);
+});
+test('each system diagram shows the parts that page adds around the model', async () => {
+ const want = {'rag.html': ['The app', 'Search index', 'Documents', 'ADDED AROUND THE MODEL', '4 passages + question', 'unchanged'],
+  'tools.html': ['The app', 'Weather service', '3 tool call, as text', '4 runs it', '5 result pasted in', 'only writes text'],
+  'harness.html': ['THE HARNESS', 'Permission check', 'Tool runner', 'Context', 'Session log', 'final answer'],
+  'always-on.html': ['WHAT CAN START IT', 'A schedule', 'An event in an app', 'KEPT BETWEEN RUNS', 'Sign-ins', 'Memory', 'Check', 'asks for approval, reports back']};
+ for (const [file, parts] of Object.entries(want)) { const html = await read(file), svg = html.slice(html.indexOf('<svg class="sd-svg"'), html.indexOf('</svg>', html.indexOf('<svg class="sd-svg"'))); for (const part of [...parts, 'odel', 'You']) assert.ok(svg.includes(part), `${file}: ${part}`); }
 });

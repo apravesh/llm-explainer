@@ -78,3 +78,13 @@
 .pm-row>span.on{background:#f6f2fb}
 @media(max-width:900px){.rag-panes,.tool-panes,.hx-panes,.pm-panes,.pb-demo.two{grid-template-columns:1fr}.ag-ladder ol{grid-template-columns:1fr 1fr}.ag-ladder li::after{display:none}.ex-list>div{grid-template-columns:1fr;gap:6px}}
 @media(max-width:560px){.rag-docs,.hx-parts{grid-template-columns:1fr}}
+
+/* system diagrams: how the pieces are wired */
+.sd-title{margin:4px 0 8px}.sd-scroll{overflow-x:auto;margin:0 0 6px;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.sd-svg{display:block;width:100%;min-width:820px;height:auto}.lesson-section>p.sd-note{margin:0 0 20px;max-width:780px}
+.sd-box{fill:#f6f8fb;stroke:#c9d2de;stroke-width:1.2}.sd-box.lm{fill:#f3eefa;stroke:#6d4aa6;stroke-width:1.6}.sd-box.thin{fill:#fbfcfe;stroke-dasharray:3 4}
+.sd-name{font-size:14px;font-weight:600;fill:#232e3a}.sd-sub{font-size:11px;fill:#7b8798}.sd-sub.dark{font-size:12px;fill:#44546a}
+.sd-frame{fill:#fbfcfe;stroke:#9aa7b8;stroke-width:1.2;stroke-dasharray:5 5}.sd-cap{font:9.5px var(--mono,ui-monospace,monospace);letter-spacing:1.2px;fill:#8a97a8}
+.sd-line{fill:none;stroke:#8a97a8;stroke-width:1.4}.sd-line.dash{stroke-dasharray:4 4}
+.sd-lab{font-size:11px;fill:#44546a}.sd-lab.model{fill:#56378f}.sd-lab.tool{fill:#8a5a12}
+.sd-chip.tool{fill:#f1d7a3}.sd-chip.user{fill:#a9c0f3}.sd-pill{fill:#fff;stroke:#c9d2de;stroke-width:1.2}.sd-loop{font-size:30px;fill:#b9a3d6}
