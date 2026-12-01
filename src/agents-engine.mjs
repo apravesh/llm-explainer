@@ -55,12 +55,16 @@ export const HARNESS_PARTS = Object.freeze([
  {id: 'subagents', name: 'Sub-agents', what: 'Fresh copies of the loop for side tasks, so the main one stays focused.'},
 ]);
 
-// Four products, as documented in November 2026. `x`: 0 = your machine, 1 = the maker's cloud. `y`: 0 = starts when you ask, 1 = starts on its own.
+// Five products, as documented in November 2026. `x`: 0 = your machine, 1 = the maker's cloud. `y`: 0 = starts when you ask, 1 = starts on its own.
 export const PRODUCTS = Object.freeze([
  {id: 'dsh', name: 'DeepSeek Harness', maker: 'DeepSeek', x: 0.1, y: 0.1,
   what: 'An open-source toolkit for building agents. Every part, including the model, the tools and the loop itself, is a plugin you can swap. It works with DeepSeek, Anthropic, OpenAI or local models.',
   who: 'Developers building their own agents', runs: 'On your own machine. Sessions are stored locally by default.', starts: 'You, for each task.',
   keeps: 'An event log for each session, which can be resumed, forked or replayed.', control: 'A sandbox and permission presets that you configure.'},
+ {id: 'openclaw', name: 'OpenClaw', maker: 'Open-source project', x: 0.1, y: 0.8,
+  what: 'An open-source personal agent that you host yourself. It connects a model of your choice, such as Claude, GPT or a local model, to your files, terminal and browser, and you talk to it through chat apps such as WhatsApp or Telegram.',
+  who: 'People who want an always-on assistant on hardware they control', runs: 'On your own computer, or a server you rent. It runs continuously.', starts: 'You, by sending it a chat message, and routines it runs by itself, such as a morning briefing.',
+  keeps: 'Its memory of earlier conversations and its files, all on your machine.', control: 'Whatever you set up. It has the access of the machine it runs on, so securing it is your job.'},
  {id: 'cowork', name: 'Claude Cowork', maker: 'Anthropic', x: 0.62, y: 0.38,
   what: 'The agent mode of the Claude app. You describe an outcome and it plans and carries out the steps, with sub-agents for larger jobs.',
   who: 'Anyone working with documents, files and research', runs: 'In a cloud session. It reaches your files and browser through the desktop app when a task needs them.', starts: 'You, or a task you scheduled.',

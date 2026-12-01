@@ -1,4 +1,4 @@
-// Agents page: four small labs. Everything shown is hand-written or simple counting; no model is run.
+// The four "In use" pages (RAG, Tool calls, Agents, Always-on): one small lab each. Everything shown is hand-written or simple counting; no model is run.
 import {DOCS, QUESTIONS, retrieve, TOOL_STEPS, HARNESS_TASK, HARNESS_STEPS, HARNESS_PARTS, PRODUCTS, PRODUCT_ROWS} from './agents-engine.mjs';
 
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -43,7 +43,7 @@ function renderHarness() {
 /* ---------- 05 Products ---------- */
 function renderProducts() {
  const W = 520, H = 330, L = 70, R = 30, T = 30, B = 56, px = x => L + x * (W - L - R), py = y => H - B - y * (H - T - B);
- $('#pm-map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The four products placed by where they run and by what starts their work">
+ $('#pm-map').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="The five products placed by where they run and by what starts their work">
 <rect class="pm-area" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" rx="10"/>
 <text class="pm-axis" x="${L}" y="${H - 30}">YOUR OWN MACHINE</text><text class="pm-axis" x="${W - R}" y="${H - 30}" text-anchor="end">THE MAKER’S CLOUD COMPUTER</text><text class="pm-axis soft" x="${(L + W - R) / 2}" y="${H - 10}" text-anchor="middle">where the agent runs →</text>
 <text class="pm-axis" transform="translate(${L - 14} ${H - B}) rotate(-90)">STARTS WHEN YOU ASK</text><text class="pm-axis" transform="translate(${L - 14} ${T}) rotate(-90)" text-anchor="end">STARTS ON ITS OWN</text><text class="pm-axis soft" transform="translate(${L - 44} ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle">what starts the work →</text>
@@ -53,11 +53,14 @@ ${PRODUCTS.map(p => { const x = px(p.x), y = py(p.y), left = p.x > 0.5; return `
 }
 
 function mount() {
- if (!$('#rag-lab')) return;
- renderRag(); renderTool(); renderHarness(); renderProducts();
- $('#rag-lab').addEventListener('click', e => { const q = e.target.closest('[data-q]'), m = e.target.closest('[data-rag]'); if (q) state.question = Number(q.dataset.q); else if (m) state.rag = m.dataset.rag === 'on'; else return; renderRag(); });
- $('#tool-lab').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (!b) return; state.tool = Math.min(TOOL_STEPS.length - 1, Math.max(0, state.tool + Number(b.dataset.step))); renderTool(); });
- $('#hx-lab').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (!b) return; state.turn = b.dataset.step === '0' ? 0 : Math.min(HARNESS_STEPS.length, Math.max(0, state.turn + Number(b.dataset.step))); renderHarness(); });
+ if ($('#rag-lab')) { renderRag();
+ $('#rag-lab').addEventListener('click', e => { const q = e.target.closest('[data-q]'), m = e.target.closest('[data-rag]'); if (q) state.question = Number(q.dataset.q); else if (m) state.rag = m.dataset.rag === 'on'; else return; renderRag(); }); }
+ if ($('#tool-lab')) { renderTool();
+ $('#tool-lab').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (!b) return; state.tool = Math.min(TOOL_STEPS.length - 1, Math.max(0, state.tool + Number(b.dataset.step))); renderTool(); }); }
+ if ($('#hx-lab')) { renderHarness();
+ $('#hx-lab').addEventListener('click', e => { const b = e.target.closest('button[data-step]'); if (!b) return; state.turn = b.dataset.step === '0' ? 0 : Math.min(HARNESS_STEPS.length, Math.max(0, state.turn + Number(b.dataset.step))); renderHarness(); }); }
+ if (!$('#pm-map')) return;
+ renderProducts();
  const pick = id => { if (state.product !== id) { state.product = id; renderProducts(); } };
  for (const host of [$('#pm-map'), $('#pm-table')]) {
   host.addEventListener('pointerover', e => { const el = e.target.closest('[data-product]'); if (el) pick(el.dataset.product); });

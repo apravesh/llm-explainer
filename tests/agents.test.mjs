@@ -36,22 +36,42 @@ test('the harness run ends when the model stops asking for tools, and every step
  for (const id of ['loop', 'tools', 'context', 'permissions', 'log', 'subagents']) assert.ok(ids.has(id), id);
 });
 
-test('four products, every row filled, ordered from your machine and on request to the cloud and on its own', () => {
- assert.deepEqual(PRODUCTS.map(p => p.name), ['DeepSeek Harness', 'Claude Cowork', 'Grok Bot', 'Muse']);
+test('five products, every row filled; the map separates where it runs from what starts it', () => {
+ assert.deepEqual(PRODUCTS.map(p => p.name), ['DeepSeek Harness', 'OpenClaw', 'Claude Cowork', 'Grok Bot', 'Muse']);
  for (const p of PRODUCTS) { for (const [k] of PRODUCT_ROWS) assert.ok(p[k] && p[k].length > 5, `${p.id}.${k}`); assert.ok(p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1); }
- for (let i = 1; i < PRODUCTS.length; i++) { assert.ok(PRODUCTS[i].x >= PRODUCTS[i - 1].x); assert.ok(PRODUCTS[i].y > PRODUCTS[i - 1].y); }
- assert.match(PRODUCTS[0].what, /open-source/); assert.match(PRODUCTS[1].runs, /cloud session/); assert.match(PRODUCTS[2].starts, /schedule, an event/); assert.match(PRODUCTS[3].starts, /proactive/);
+ const at = id => PRODUCTS.find(p => p.id === id);
+ assert.ok(at('dsh').x < 0.5 && at('dsh').y < 0.5, 'a kit you run yourself, per task');
+ assert.ok(at('openclaw').x < 0.5 && at('openclaw').y > 0.5, 'always-on, but on your own machine');
+ assert.ok(at('grokbot').x > 0.5 && at('muse').x > 0.5 && at('muse').y > at('grokbot').y && at('grokbot').y > at('cowork').y);
+ assert.match(at('dsh').what, /open-source/); assert.match(at('openclaw').what, /host yourself/); assert.match(at('cowork').runs, /cloud session/); assert.match(at('grokbot').starts, /schedule, an event/); assert.match(at('muse').starts, /proactive/);
 });
 
-test('the Agents page has the five sections, honest labels and sources, and is linked from the site', async () => {
- const html = await read('agents.html');
- for (const part of ['IN USE / 01', '01 / RAG', '02 / TOOL CALLS', '03 / AGENTIC HARNESS', '04 / ALWAYS-ON AGENTS', '05 / FOUR PRODUCTS', 'id="rag-lab"', 'id="tool-lab"', 'id="hx-lab"', 'id="pm-map"', 'id="pm-table"', 'retrieval-augmented generation', 'The model learned nothing', 'The same model in a different harness is a different agent', 'persistent session', 'as of November 2026', 'takes no view on which is better', 'No model runs on this page', 'are invented', 'support.claude.com', 'datacamp.com', 'src="src/agents-app.mjs"']) assert.ok(html.includes(part), part);
- for (const m of html.matchAll(/href="#([a-z0-9-]+)"/g)) assert.ok(html.includes(`id="${m[1]}"`), m[1]);
- for (const [, href] of html.matchAll(/href="([^"#:]+\.(?:html|css|svg))(?:#[a-z-]+)?"/g)) await access(new URL('../' + href, import.meta.url));
- const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]); assert.equal(new Set(ids).size, ids.length);
- assert.ok(!html.slice(html.indexOf('<main')).includes('—'));
- for (const page of ['index.html', 'what-is-an-llm.html', 'tokenization.html', 'transformer.html', 'vision.html', 'moe.html', 'analytics.html', 'pretraining.html', 'post-training-instruct.html', 'post-training-rl.html', 'glossary.html', 'agents.html'])
-  assert.match(await read(page), /<span class="nav-group">In use<\/span><a href="agents\.html"[^>]*>Agents<\/a><span class="nav-group">Reference<\/span>/, page);
- const home = await read('index.html'); assert.match(home, /id="in-use"[\s\S]*class="chapter-link" href="agents\.html"/); assert.ok(home.indexOf('id="training"') < home.indexOf('id="in-use"') && home.indexOf('id="in-use"') < home.indexOf('id="reference"'));
- const g = await read('glossary.html'); for (const part of ['id="term-always-on-agent"', 'agents.html#tools', 'agents.html#harness', 'agents.html#always-on']) assert.ok(g.includes(part), part);
+const PAGES = {
+ 'rag.html': ['IN USE / 01 · RAG', 'The model has never read your documents', 'retrieval-augmented generation', 'id="rag-lab"', 'The model learned nothing', 'Glean', 'NotebookLM', 'Perplexity', 'href="tools.html"'],
+ 'tools.html': ['IN USE / 02 · TOOL CALLS', 'All it can do is write text', 'Text about an action is not the action', 'id="tool-lab"', 'MCP', 'Connectors', 'href="harness.html"'],
+ 'harness.html': ['IN USE / 03 · AGENTS', 'Somebody has to keep the work going', 'class="pb-chain"', 'id="hx-lab"', 'The same model in a different harness is a different agent', 'Claude Code', 'DeepSeek Harness', 'Claude Cowork', 'href="always-on.html"'],
+ 'always-on.html': ['IN USE / 04 · ALWAYS-ON AGENTS', 'An agent only works while you are watching it start', 'persistent session', 'id="pm-map"', 'id="pm-table"', 'OpenClaw', 'Grok Bot', 'Muse', 'dots', 'as of November 2026', 'takes no view on which product is better'],
+};
+test('each In use page opens with the problem, then the idea, real examples and limits', async () => {
+ for (const [file, parts] of Object.entries(PAGES)) {
+  const html = await read(file);
+  for (const part of [...parts, 'No model runs on this page', 'src="src/agents-app.mjs"', file === 'always-on.html' ? 'id="pm-map"' : 'class="ex-list"', 'class="pb-demo', 'Sources &amp; scope']) assert.ok(html.includes(part), `${file}: ${part}`);
+  const order = ['id="problem"', 'id="idea"', 'id="examples"', 'id="limits"', 'id="sources"'].map(x => html.indexOf(x));
+  assert.ok(order.every((v, i) => v > 0 && (i === 0 || v > order[i - 1])), `${file}: section order`);
+  assert.match(html, /01 \/ THE PROBLEM/); assert.match(html, /02 \/ THE IDEA/); assert.match(html, /03 \/ IN PRACTICE/);
+  assert.equal((html.match(/class="here"/g) || []).length, 1, `${file}: one current step in the ladder`);
+  for (const m of html.matchAll(/href="#([a-z0-9-]+)"/g)) assert.ok(html.includes(`id="${m[1]}"`), `${file}#${m[1]}`);
+  for (const [, href] of html.matchAll(/href="([^"#:]+\.(?:html|css|svg))(?:#[a-z0-9-]+)?"/g)) await access(new URL('../' + href, import.meta.url));
+  const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]); assert.equal(new Set(ids).size, ids.length, file);
+  assert.ok(!html.slice(html.indexOf('<main')).includes('—'), file);
+ }
+});
+test('the four pages are in every header and on the home page; the old page redirects', async () => {
+ for (const page of ['index.html', 'what-is-an-llm.html', 'tokenization.html', 'transformer.html', 'vision.html', 'moe.html', 'analytics.html', 'pretraining.html', 'post-training-instruct.html', 'post-training-rl.html', 'glossary.html', ...Object.keys(PAGES)])
+  assert.match(await read(page), /<span class="nav-group">In use<\/span><a href="rag\.html"[^>]*>RAG<\/a><a href="tools\.html"[^>]*>Tools<\/a><a href="harness\.html"[^>]*>Agents<\/a><a href="always-on\.html"[^>]*>Always-on<\/a><span class="nav-group">Reference<\/span>/, page);
+ const home = await read('index.html'), group = home.slice(home.indexOf('id="in-use"'), home.indexOf('id="reference"'));
+ assert.deepEqual([...group.matchAll(/class="chapter-link" href="([^"]+)"/g)].map(m => m[1]), Object.keys(PAGES));
+ const old = await read('agents.html'); assert.match(old, /http-equiv="refresh" content="0; url=rag\.html"/);
+ const g = await read('glossary.html'); for (const part of ['id="term-always-on-agent"', 'href="tools.html"', 'href="harness.html', 'href="always-on.html"', 'href="rag.html"']) assert.ok(g.includes(part), part);
+ for (const f of ['glossary.html', 'what-is-an-llm.html', 'index.html']) assert.ok(!(await read(f)).includes('agents.html'), f);
 });

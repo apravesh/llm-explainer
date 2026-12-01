@@ -1,14 +1,28 @@
-/* Agents page: RAG, tool calls, harness, always-on agents, four products */
+/* The four "In use" pages: RAG, tool calls, agents (harness), always-on agents */
 .lesson-section>p{max-width:780px;font-size:15px;line-height:1.7;color:#44546a;margin:0 0 12px}.lesson-section>p b{color:#232e3a}.lesson-section>p.small{font-size:12px;color:#7b8ea7}
 .ag-lab{margin:18px 0 22px}
 .pick-switch{display:inline-flex;gap:2px;padding:3px;border-radius:8px;background:#eef1f6}
 .pick-switch button{border:0;background:none;padding:5px 12px;border-radius:6px;font-size:11px;color:#7c8ca3;cursor:pointer}
 .pick-switch button[aria-pressed=true]{background:#fff;color:#3667e4;font-weight:500;box-shadow:0 1px 4px #1e32451a}
 .ag-ladder{padding:8px 0 4px}.ag-ladder ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:step}
-.ag-ladder li{counter-increment:step;display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:13px;position:relative}
-.ag-ladder li::before{content:"0" counter(step);font:10px var(--mono,ui-monospace,monospace);letter-spacing:1.2px;color:#8395ac}
-.ag-ladder li b{font-size:15px;color:var(--ink)}.ag-ladder li span{color:#56667d;line-height:1.5}
+.ag-ladder li{counter-increment:step;position:relative}
+.ag-ladder a{display:flex;flex-direction:column;gap:4px;height:100%;box-sizing:border-box;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:12.5px;text-decoration:none;transition:border-color .2s}
+.ag-ladder a::before{content:"0" counter(step);font:10px var(--mono,ui-monospace,monospace);letter-spacing:1.2px;color:#8395ac}
+.ag-ladder a b{font-size:14.5px;color:var(--ink)}.ag-ladder a span{color:#7b8798;line-height:1.5}.ag-ladder a:hover{border-color:#9db3ee}
+.ag-ladder li.here a{border-color:#3667e4;background:#f2f6ff}.ag-ladder li.here a b{color:#2b4fb3}
 .ag-ladder li:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:#9aa7b8;font-size:13px;z-index:1}
+/* the problem, shown before the idea */
+.pb-demo{max-width:780px;margin:6px 0 20px;padding:18px 20px;border:1px solid #ecd9d3;border-radius:14px;background:#fffaf8}
+.pb-demo.two{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:22px}.pb-demo .ag-stream{min-height:0;background:#fff}
+.pb-tag{margin:10px 0 0;font-size:13px;line-height:1.55;color:#a2452d;max-width:none}.pb-tag::before{content:"✕ ";font-weight:700}
+.pb-chain{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 4px;counter-reset:hop}
+.pb-chain li{counter-increment:hop;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#fff;color:#56378f}
+.pb-chain li::before{content:counter(hop);font:10px var(--mono,ui-monospace,monospace);color:#9aa7b8}.pb-chain li.me{background:#fdf1ec;border-color:#ecd0c6;color:#a2452d}
+.pb-wants{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.pb-wants li{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--ink)}.pb-wants span{font-size:13px;color:#7b8798}
+/* real examples: plain rows, not cards */
+.ex-list{max-width:900px;margin:4px 0 0;border-top:1px solid var(--line)}.ex-list>div{display:grid;grid-template-columns:230px 1fr;gap:20px;padding:16px 0;border-bottom:1px solid var(--line)}
+.ex-list dt{display:flex;flex-direction:column;gap:4px;font-size:16px;font-weight:600;color:var(--ink)}.ex-list dt small{font:9.5px var(--mono,ui-monospace,monospace);letter-spacing:1.2px;color:#8395ac;font-weight:400}
+.ex-list dd{margin:0;font-size:14.5px;line-height:1.65;color:#44546a}
 /* who wrote what */
 .ag-stream{margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;font:12.5px/1.65 var(--mono,ui-monospace,monospace);white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px}
 .ag-stream span{padding:1px 3px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -56,11 +70,11 @@
 .pm-dot{cursor:pointer;outline:none}.pm-dot circle{fill:#b9a3d6;stroke:#fff;stroke-width:2;transition:fill .2s,r .2s}.pm-dot text{font-size:13px;font-weight:600;fill:#44546a}
 .pm-dot.on circle,.pm-dot:focus-visible circle{fill:#6d4aa6;r:11}.pm-dot.on text{fill:#232e3a}
 .pm-read{font-size:13.5px;line-height:1.65;color:#44546a;margin:0 0 10px}
-.pm-scroll{overflow-x:auto}.pm-table{min-width:820px;border-top:1px solid var(--line)}
-.pm-row{display:grid;grid-template-columns:150px repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.pm-scroll{overflow-x:auto}.pm-table{min-width:1020px;border-top:1px solid var(--line)}
+.pm-row{display:grid;grid-template-columns:130px repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line)}
 .pm-row>span{padding:11px 12px;font-size:12.5px;line-height:1.55;color:#44546a;transition:background .2s}
 .pm-row>span[role=rowheader]{font:10px var(--mono,ui-monospace,monospace);letter-spacing:1.1px;text-transform:uppercase;color:#8395ac;padding-top:14px}
 .pm-row.head>span{display:flex;flex-direction:column;gap:2px}.pm-row.head b{font-size:14px;color:var(--ink)}.pm-row.head small{font-size:11px;color:#8395ac}
 .pm-row>span.on{background:#f6f2fb}
-@media(max-width:900px){.rag-panes,.tool-panes,.hx-panes,.pm-panes{grid-template-columns:1fr}.ag-ladder ol{grid-template-columns:1fr 1fr}.ag-ladder li::after{display:none}}
+@media(max-width:900px){.rag-panes,.tool-panes,.hx-panes,.pm-panes,.pb-demo.two{grid-template-columns:1fr}.ag-ladder ol{grid-template-columns:1fr 1fr}.ag-ladder li::after{display:none}.ex-list>div{grid-template-columns:1fr;gap:6px}}
 @media(max-width:560px){.rag-docs,.hx-parts{grid-template-columns:1fr}}
